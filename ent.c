@@ -203,34 +203,34 @@ Bigint *bigint_sub_abs(const Bigint *a, const Bigint *b) {
 
 Bigint *bigint_mul(const Bigint *a, const Bigint *b) {
 	int *result = malloc((a->len + b->len) * sizeof(int));
+
 	for (int i = 0; i < a->len + b->len; i++)
     		result[i] = 0;
+
 	for (int i = 0; i < b->len; i++){
 		for (int j = 0; j < a->len; j++){
 			result[i+j]+= bigint_digit_at(a, j)*bigint_digit_at(b, i);
 		}
 	}
+
 	for (int i = 0; i < b->len+a->len -1; i++){
 		result [i+1] += result[i] / 10;
-		result[i] = result[i] % 10;
-		
-	
+		result[i] = result[i] % 10;	
 	}
 	
 	char *str = malloc(a->len + b->len + 1);
 	for (int i = 0; i < a->len + b->len; i++) {
 		    str[i] = result[a->len + b->len -1 - i] + '0';
 	}
+
 	str[a->len + b->len] = '\0';
 	Bigint *res = bigint_new(str);
 	res->sign = (a->sign == b->sign) ? 1 : -1;
+	
 	free(result);
 	free(str);
-	return res;
-	
 
-	
-    
+	return res;    
 }
 
 int main(int argc, char *argv[]) {

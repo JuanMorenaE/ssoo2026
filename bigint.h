@@ -36,6 +36,16 @@ void bigint_free(Bigint *n);
  */
 Bigint *bigint_add(const Bigint *a, const Bigint *b);
 
+Bigint *bigint_add_abs(const Bigint *a, const Bigint *b);
+
+Bigint *bigint_sub(const Bigint *a, const Bigint *b);
+
+Bigint *bigint_sub_abs(const Bigint *a, const Bigint *b);
+
+Bigint *bigint_mul(const Bigint *a, const Bigint *b);
+
+int bigint_compare_abs(const Bigint *a, const Bigint *b);
+
 
 /**
  *  Verifica si una cadena representa un entero no negativo valido en base decimal.

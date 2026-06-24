@@ -3,114 +3,18 @@
 #include <string.h>
 #include <stdbool.h>
 
-#include "definitions.h"
-
-Bigint *bigint_new(const char *text) {
-	if (text == NULL || !is_decimal_string(text))
-		return NULL;
-
-	Bigint *ptr = malloc(sizeof(Bigint));
-
-	ptr->sign = 1;
-
-	int skipChars = 0;
-	while (text[skipChars] == '0' && text[skipChars + 1])
-		skipChars++;
-
-	int numberLength = strlen(text) - skipChars;
-	ptr->digits = malloc(numberLength);
-
-	for(int i = 0; i < numberLength; i++)
-		ptr->digits[numberLength - 1 - i] = text[skipChars + i] - '0';
-	
-	ptr->len = numberLength;
-	ptr->sign = 1;
-
-	return ptr;
-}
-
-
-void bigint_print(const Bigint *n) {
-	if (n == NULL || n->len == 0)
-		return;
-	
-	for(int i = n->len - 1; i >= 0; i--)
-		printf("%d", n->digits[i]);
-
-	printf("\n");
-}
-
-
-void bigint_free(Bigint *n) {
-	if (n == NULL)
-		return;
-
-	free(n->digits);
-	free(n);
-}
-
-
-Bigint *bigint_add(const Bigint *a, const Bigint *b) {
-	int maxLen = bigint_max_len(a, b);
-	int carry = 0;
-
-	char *result = malloc((maxLen + 2) * sizeof(char));
-	result[maxLen + 1] = '\0';
-
-	for (int i = 0; i < maxLen; i++) {
-		char digitA = bigint_digit_at(a, i);
-		char digitB = bigint_digit_at(b, i);
-
-		int sum = digitA + digitB + carry;
-		int digit = sum % 10;
-
-		carry = (sum > 9) ? 1 : 0;
-
-		result[maxLen - i] = digit + '0';
-	}
-
-	result[0] = carry + '0';
-	return bigint_new(result);
-}
-
-
-int is_decimal_string(const char *text) {
-	if (text == NULL || *text == '\0')
-		return 0;
-
-	while (*text) {
-		if (*text < '0' || *text > '9')
-			return 0;
-		text++;
-	}
-
-	return 1;
-}
-
-
-int bigint_max_len(const Bigint *a, const Bigint *b) {
-	return (a->len > b->len) ? a->len : b->len;
-}
-
-
-char bigint_digit_at(const Bigint *n, int pos) {
-	if (pos >= n->len)
-		return 0;
-
-	return n->digits[pos];
-}
-
+#include "bigint.h"
 
 bool is_valid_operation(char *operation) {
 	if (operation == NULL || *operation == '\0')
 		return false;
 
-	if (strcmp(operation, "sumar") == 0)
-		return true;
-
-	return false;
+	return (
+		strcmp(operation, "sumar") == 0 || 
+		strcmp(operation, "multiplicar") == 0 || 
+		strcmp(operation, "restar") == 0
+	);
 }
-
 
 int main(int argc, char *argv[]) {
 	if (argc < 4) {
@@ -119,13 +23,21 @@ int main(int argc, char *argv[]) {
 	}
 
 	if (!is_valid_operation(argv[1])) {
-		fprintf(stderr, "ERROR: '%s' no es una operacion valida. Las operaciones validas son: 'sumar'.\n", argv[1]);
+		fprintf(stderr, "ERROR: '%s' no es una operacion valida. Las operaciones validas son: 'sumar', 'restar' y 'multiplicar'.\n", argv[1]);
 		exit(1);
 	}
 
-	Bigint *last_result = bigint_new("0");
+	Bigint *last_result = NULL;
 
 	for (int i = 2; i < argc; i++) {
+		if (last_result == NULL) {
+			last_result = bigint_new(argv[i]);
+			if (last_result == NULL) {
+				fprintf(stderr, "ERROR: '%s' no es un operando valido. Todos los operandos deben ser enteros positivos.\n", argv[i]);
+				exit(1);
+			}
+			continue;
+		}
 		char *argument = argv[i];
 		Bigint *operand = bigint_new(argument);
 	
@@ -134,7 +46,14 @@ int main(int argc, char *argv[]) {
 			exit(1);
 		}
 
-		Bigint *temp = bigint_add(last_result, operand);
+		Bigint *temp;
+		if (strcmp(argv[1], "sumar") == 0)
+    			temp = bigint_add(last_result, operand);
+		else if (strcmp(argv[1], "restar") == 0)
+   			temp = bigint_sub(last_result, operand);
+		else
+    			temp = bigint_mul(last_result, operand);
+
 		
 		bigint_free(last_result);
 		bigint_free(operand);
